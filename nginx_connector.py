@@ -65,7 +65,12 @@ class NginxConnector(BaseConnector):
         if response.status_code == 200:
             return RetVal(phantom.APP_SUCCESS, {})
 
-        return RetVal(action_result.set_status(phantom.APP_ERROR, "Empty response and no information in the header"), None)
+        return RetVal(
+            action_result.set_status(
+                phantom.APP_ERROR, "Empty response and no information in the header"
+            ),
+            None,
+        )
 
     def _process_html_response(self, response, action_result):
         # An html response, treat it like an error
@@ -94,7 +99,12 @@ class NginxConnector(BaseConnector):
         try:
             resp_json = r.json()
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response. Error: {e!s}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
@@ -151,15 +161,24 @@ class NginxConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
 
         try:
-            r = request_func(url, auth=self._auth, verify=config.get("verify_server_cert", True), **kwargs)
+            r = request_func(
+                url, auth=self._auth, verify=config.get("verify_server_cert", True), **kwargs
+            )
         except Exception as e:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"), resp_json)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Error Connecting to server. Details: {e!s}"
+                ),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -188,7 +207,9 @@ class NginxConnector(BaseConnector):
             return action_result.get_status()
 
         # make rest call
-        ret_val, _response = self._make_rest_call(f"/http/upstreams/{upstream_name}/servers/{server_id}", action_result, method="delete")
+        ret_val, _response = self._make_rest_call(
+            f"/http/upstreams/{upstream_name}/servers/{server_id}", action_result, method="delete"
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -206,7 +227,10 @@ class NginxConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            f"/http/upstreams/{upstream_name}/servers", action_result, method="post", json={"server": server_ip}
+            f"/http/upstreams/{upstream_name}/servers",
+            action_result,
+            method="post",
+            json={"server": server_ip},
         )
 
         if phantom.is_fail(ret_val):
@@ -229,7 +253,10 @@ class NginxConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            f"/http/upstreams/{upstream_name}/servers/{server_id}", action_result, method="patch", json={"down": down}
+            f"/http/upstreams/{upstream_name}/servers/{server_id}",
+            action_result,
+            method="patch",
+            json={"down": down},
         )
 
         if phantom.is_fail(ret_val):
@@ -264,7 +291,9 @@ class NginxConnector(BaseConnector):
             return action_result.get_status()
 
         # make rest call
-        ret_val, response = self._make_rest_call(f"/http/upstreams/{upstream_name}/servers/{server_id}", action_result)
+        ret_val, response = self._make_rest_call(
+            f"/http/upstreams/{upstream_name}/servers/{server_id}", action_result
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -302,7 +331,9 @@ class NginxConnector(BaseConnector):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
 
         # make rest call
-        ret_val, response = self._make_rest_call("/http/upstreams", action_result, params=None, headers=None)
+        ret_val, response = self._make_rest_call(
+            "/http/upstreams", action_result, params=None, headers=None
+        )
 
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -321,7 +352,9 @@ class NginxConnector(BaseConnector):
     def _validated_upstream_name(self, value, action_result):
         value = str(value)
         if ".." in value or any(character in value for character in "/\\?#"):
-            action_result.set_status(phantom.APP_ERROR, "Upstream name contains invalid path characters")
+            action_result.set_status(
+                phantom.APP_ERROR, "Upstream name contains invalid path characters"
+            )
             return None
         return quote(value, safe="")
 
@@ -387,7 +420,9 @@ if __name__ == "__main__":
     argparser.add_argument("input_test_json", help="Input Test JSON file")
     argparser.add_argument("-u", "--username", help="username", required=False)
     argparser.add_argument("-p", "--password", help="password", required=False)
-    argparser.add_argument("-v", "--verify", action="store_true", help="verify", required=False, default=False)
+    argparser.add_argument(
+        "-v", "--verify", action="store_true", help="verify", required=False, default=False
+    )
 
     args = argparser.parse_args()
     session_id = None
@@ -421,7 +456,13 @@ if __name__ == "__main__":
             headers["Referer"] = login_url
 
             print("Logging into Platform to get the session id")
-            r2 = requests.post(login_url, verify=verify, data=data, headers=headers, timeout=DEFAULT_REQUEST_TIMEOUT)
+            r2 = requests.post(
+                login_url,
+                verify=verify,
+                data=data,
+                headers=headers,
+                timeout=DEFAULT_REQUEST_TIMEOUT,
+            )
             session_id = r2.cookies["sessionid"]
         except Exception as e:
             print("Unable to get session id from the platform. Error: " + str(e))
