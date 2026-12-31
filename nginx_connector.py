@@ -338,7 +338,7 @@ class NginxConnector(BaseConnector):
             return action_result.get_status()
 
         # Refactor data and add the response into the data section
-        for k, v in list(response.items()):
+        for _k, v in list(response.items()):
             v.pop("peers")
             action_result.add_data(v)
 
