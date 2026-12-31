@@ -1,7 +1,7 @@
 # NGINX
 
 Publisher: Splunk <br>
-Connector Version: 2.0.12 <br>
+Connector Version: 2.0.13 <br>
 Product Vendor: F5 <br>
 Product Name: NGINX <br>
 Minimum Product Version: 7.0.0
