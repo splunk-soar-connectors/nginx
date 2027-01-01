@@ -1,4 +1,4 @@
-# File: nginx_connector.py
+# This source file is nginx_connector.py.
 #
 # Copyright (c) 2019-2026 Splunk Inc.
 #
@@ -22,7 +22,6 @@ from urllib.parse import quote
 import phantom.app as phantom
 
 # Usage of the consts file is recommended
-# from nginx_consts import *
 import requests
 from bs4 import BeautifulSoup
 from phantom.action_result import ActionResult
